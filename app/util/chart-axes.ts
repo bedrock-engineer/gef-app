@@ -47,6 +47,8 @@ export interface ChartColumn {
   key: string;
   unit: string;
   name: string;
+  /** GEF quantity number of the source column, when it is a measured column */
+  quantityNumber?: number;
 }
 
 export interface ChartAxes {
@@ -170,6 +172,7 @@ export function detectCptChartAxes(
     key: col.name,
     unit: getUnitCode(col.unit),
     name: getColumnDisplayName(col, language),
+    quantityNumber: col.quantityNumber,
   }));
 
   return {
