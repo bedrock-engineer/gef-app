@@ -40,10 +40,17 @@ export function PlotDownloadButtons({
         css: "none",
       });
     } else {
+      // The PNG is drawn at the on-screen size. A chart scaled down to fit a
+      // narrow screen is scaled back up, so the PNG has the same size there
+      // as on a wide screen.
+      const drawnWidth = plotElement.width.baseVal.value;
+      const shownWidth = plotElement.getBoundingClientRect().width;
+      const fitScale =
+        drawnWidth > 0 && shownWidth > 0 ? drawnWidth / shownWidth : 1;
       downloadPng(plotElement, filename, {
         css: "internal",
         downloadPNGOptions: {
-          scale: window.devicePixelRatio,
+          scale: window.devicePixelRatio * Math.max(1, fitScale),
         },
       });
     }
