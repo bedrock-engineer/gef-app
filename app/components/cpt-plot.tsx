@@ -21,7 +21,9 @@ import {
 } from "~/util/chart-axes";
 import { usePlot } from "../util/use-plot";
 import { Card, CardTitle } from "./card";
+import { ClassicCptPlot } from "./classic-cpt-plot";
 import { PlotDownloadButtons } from "./plot-download-buttons";
+import { RadioButtonGroup } from "./radio-button-group";
 
 function isDepthColumn(col: ChartColumn): boolean {
   const nameLower = col.name.toLowerCase();
@@ -50,9 +52,14 @@ export function CptPlots({
   const { t, i18n } = useTranslation();
   const chartAxes = detectCptChartAxes(columnInfo, data, zid, i18n);
 
-  const [selectedAxes, setSelectedAxes] = useState([chartAxes.xAxis?.key ?? ""]);
-  const [selectedYAxis, setSelectedYAxis] = useState(chartAxes.yAxis?.key ?? "");
+  const [selectedAxes, setSelectedAxes] = useState([
+    chartAxes.xAxis?.key ?? "",
+  ]);
+  const [selectedYAxis, setSelectedYAxis] = useState(
+    chartAxes.yAxis?.key ?? "",
+  );
   const [showComments, setShowComments] = useState(true);
+  const [showClassic, setShowClassic] = useState(false);
 
   if (!chartAxes.xAxis || !chartAxes.yAxis) {
     return null;
@@ -77,12 +84,27 @@ export function CptPlots({
     <Card>
       <CardTitle>{t("graphs")}</CardTitle>
 
+      <RadioButtonGroup
+        value={showClassic ? "classic" : "columns"}
+        onChange={(v) => {
+          setShowClassic(v === "classic");
+        }}
+        label={t("chartType")}
+        options={[
+          { value: "columns", label: t("columnCharts") },
+          { value: "classic", label: t("classicCptChart") },
+        ]}
+        className="mb-2 text-sm text-gray-700"
+      />
+
       <div className="mb-4 flex flex-wrap gap-4 items-end">
         <CheckboxGroup
           value={selectedAxes}
           onChange={(v) => {
             setSelectedAxes(v);
           }}
+          isDisabled={showClassic}
+          className="data-disabled:opacity-50"
         >
           <Label className="block text-sm font-medium text-gray-700 mb-2">
             {t("columns")}
@@ -90,7 +112,7 @@ export function CptPlots({
           <div className="flex flex-wrap gap-x-4 gapy-y-1">
             {xAxisOptions.map((x) => (
               <CheckboxField key={x.key} value={x.key}>
-                <CheckboxButton className="flex items-center gap-2 group">
+                <CheckboxButton className="flex items-center gap-2 group data-disabled:cursor-not-allowed">
                   <div className="w-4 h-4 border-2 border-gray-300 rounded flex items-center justify-center group-data-selected:bg-blue-600 group-data-selected:border-blue-600 group-hover:border-gray-400 group-data-selected:group-hover:bg-blue-700 group-data-pressed:scale-95 transition-all">
                     <svg
                       viewBox="0 0 18 18"
@@ -112,7 +134,7 @@ export function CptPlots({
           <span className="block text-sm font-medium text-gray-700 mb-1">
             {t("yAxisVertical")}
           </span>
-          
+
           {chartAxes.yAxisOptions.length > 1 ? (
             <Select
               aria-label={t("yAxisVertical")}
@@ -148,7 +170,7 @@ export function CptPlots({
           )}
         </div>
 
-        {hasComments && (
+        {hasComments && !showClassic && (
           <div className="flex items-center gap-2">
             <CheckboxField isSelected={showComments} onChange={setShowComments}>
               <CheckboxButton className="flex items-center gap-2 group">
@@ -169,38 +191,52 @@ export function CptPlots({
         )}
       </div>
 
-      <div className="flex justify-center">
-        {selectedAxes.map((k) => {
-          const xAxis = xAxisOptions.find((c) => c.key === k);
+      {showClassic ? (
+        <div className="flex justify-center flex-wrap">
+          <ClassicCptPlot
+            plotId="cpt-plot-classic"
+            data={data}
+            yAxis={currentYAxis}
+            availableChartColumns={xAxisOptions}
+            reverseY={!isElevation}
+            height={height}
+            baseFilename={baseFilename}
+          />
+        </div>
+      ) : (
+        <div className="flex justify-center">
+          {selectedAxes.map((k) => {
+            const xAxis = xAxisOptions.find((c) => c.key === k);
 
-          if (!xAxis) {
-            return null;
-          }
+            if (!xAxis) {
+              return null;
+            }
 
-          const plotId = `cpt-plot-${k}`;
-          return (
-            <div
-              key={`${k}-${selectedYAxis}`}
-              className="flex flex-col flex-wrap items-center"
-            >
-              <CptPlot
-                plotId={plotId}
-                data={data}
-                height={height}
-                width={width}
-                yAxis={currentYAxis}
-                xAxis={xAxis}
-                reverseY={!isElevation}
-                showComments={showComments}
-              />
-              <PlotDownloadButtons
-                plotId={plotId}
-                filename={`${baseFilename}-${xAxis.name}`}
-              />
-            </div>
-          );
-        })}
-      </div>
+            const plotId = `cpt-plot-${k}`;
+            return (
+              <div
+                key={`${k}-${selectedYAxis}`}
+                className="flex flex-col flex-wrap items-center"
+              >
+                <CptPlot
+                  plotId={plotId}
+                  data={data}
+                  height={height}
+                  width={width}
+                  yAxis={currentYAxis}
+                  xAxis={xAxis}
+                  reverseY={!isElevation}
+                  showComments={showComments}
+                />
+                <PlotDownloadButtons
+                  plotId={plotId}
+                  filename={`${baseFilename}-${xAxis.name}`}
+                />
+              </div>
+            );
+          })}
+        </div>
+      )}
     </Card>
   );
 }
