@@ -1,5 +1,14 @@
 # Bedrock.engineer GEF Viewer
 
+> [!CAUTION]
+> **This repository is archived and no longer maintained.**
+>
+> The GEF viewer has been merged into the BRO/XML viewer, which now opens GEF files (CPT, borehole and dissipation tests) alongside BRO XML.
+> All development continues in **[bedrock-engineer/bro-xml-app](https://github.com/bedrock-engineer/bro-xml-app)**.
+> Please open issues and pull requests there.
+>
+> [gef.bedrock.engineer](https://gef.bedrock.engineer) still works and is now served by the merged app.
+
 Free, open-source web application for viewing and visualizing GEF (Geotechnical Exchange Format) files.
 GEF is an outdated format, however GEF files are still ubiquitous in geotechnical engineering in the Netherlands and Flanders for CPT and bore data.
 
